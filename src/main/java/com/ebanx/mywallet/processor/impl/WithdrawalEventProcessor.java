@@ -57,7 +57,7 @@ public class WithdrawalEventProcessor implements AbstractEventProcessor {
 
         final Long updatedAmount = originBalance - eventRequest.getAmount();
 
-        return EventResult.fromDepositEvent(eventRequest.getOrigin(), updatedAmount);
+        return EventResult.fromWithdrawalEvent(eventRequest.getOrigin(), updatedAmount);
     }
 
 }
