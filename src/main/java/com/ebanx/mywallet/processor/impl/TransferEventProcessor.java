@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -71,7 +70,8 @@ public class TransferEventProcessor implements AbstractEventProcessor {
                 TRANSFER_OUT,
                 originAccount,
                 negativeTransferAmount);
-        eventRepository.saveAll(List.of(transferInEventEntity, transferOutEventEntity));
+        eventRepository.save(transferInEventEntity);
+        eventRepository.save(transferOutEventEntity);
 
         final Long updatedOriginBalance = originBalance - eventRequest.getAmount();
         final Long updatedDestinationBalance = destinationBalance + eventRequest.getAmount();
