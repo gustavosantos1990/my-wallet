@@ -35,18 +35,7 @@ public class WithdrawalEventProcessor implements AbstractEventProcessor {
                 "must inform origin account");
         Assert.notNull(eventRequest.getAmount(),
                 "amount can't be null");
-        /**
-         * Account exists?
-         *  Yes, continue
-         *  No, then return AccountNotFoundException
-         * There is enough balance?
-         *  Yes, continue
-         *  No, then return NoBalanceEnoughException
-         * Save withdrawal event
-         *  Transform amount into negative value
-         * Get updated balance
-         * Return event result
-         */
+
         final AccountEntity originAccount =
                 accountRepository.findById(eventRequest.getOrigin())
                         .orElseThrow(AccountNotFoundException::new);

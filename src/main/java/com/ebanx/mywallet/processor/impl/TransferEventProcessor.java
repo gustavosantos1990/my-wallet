@@ -48,22 +48,7 @@ public class TransferEventProcessor implements AbstractEventProcessor {
                 "amount can't be null");
         Assert.isTrue(!eventRequest.getOrigin().equals(eventRequest.getDestination()),
                 "origin and destination account can't be the same");
-        /**
-         * Origin Account exists?
-         *  Yes, continue
-         *  No, then return AccountNotFoundException
-         * Destination Account exists?
-         *  Yes, continue
-         *  No, then return AccountNotFoundException
-         * There is enough balance on Origin Account?
-         *  Yes, continue
-         *  No, then return NoBalanceEnoughException
-         * Get correlation_id
-         * Save transfer_out event for Origin account
-         * Save transfer_in event for Origin account
-         * Get updated balance from both accounts
-         * Return event result
-         */
+
         final TransferContext transferContext = loadTransferContext(eventRequest);
         final AccountEntity originAccount = transferContext.origin();
         final Long originBalance = transferContext.originBalance();

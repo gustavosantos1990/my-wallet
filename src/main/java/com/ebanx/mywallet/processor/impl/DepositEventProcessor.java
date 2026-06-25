@@ -35,14 +35,7 @@ public class DepositEventProcessor implements AbstractEventProcessor {
                 "must inform destination account");
         Assert.notNull(eventRequest.getAmount(),
                 "amount can't be null");
-        /**
-         * Account exists?
-         *  Yes, continue
-         *  No, then save account
-         * Save deposit event
-         * Get updated balance
-         * Return event result
-         */
+
         final AccountBalancePair accountBalancePair = selectPersistAccount(eventRequest.getDestination());
         final AccountEntity savedAccountEntity = accountBalancePair.accountEntity();
         final Long currentBalance = accountBalancePair.currentBalance();
