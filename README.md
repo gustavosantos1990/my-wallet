@@ -27,6 +27,7 @@ must be inserted during a `TRANSFER` operation.
 calculate balance (sum if `DEPOSIT` or `TRANSFER_IN` and subtract otherwise)
 the amounts will be persisted with and without negative values, according to
 event type.
+- To keep consistency decided to return `PRECONDITION_FAILED-412` along with `0` whenever balance is not enough for `TRANSFER` or `WITHDRAWAL` to be complete.
 
 ### Potential Improvements
 - Introduce event processor for each event type, define common path between different types.
