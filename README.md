@@ -2,8 +2,6 @@
 
 EBANX Software Engineer Take-home assignment
 
-TODO: include instructions on how to run the project
-
 ## Design Decisions
 
 ### Accounts
@@ -34,6 +32,17 @@ event type.
 - Intentionally didn't include any custom handler for `MethodArgumentNotValidException` in order to retrieve detailed error response since I believe it would be out of scope. Real-world APIs would surely have it.
 
 ## Running the project
+Use Maven wrapper to run the application
+
+### Mac/Linux
+```bash
+./mvnw spring-boot:run
+```
+
+### Windows
+```cmd
+mvnw.cmd spring-boot:run
+```
 
 ## Request Samples
 
