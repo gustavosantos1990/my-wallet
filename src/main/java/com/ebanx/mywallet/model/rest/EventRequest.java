@@ -5,7 +5,10 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
 
@@ -15,6 +18,8 @@ import static com.ebanx.mywallet.model.ennumeration.EventRequestType.WITHDRAWAL;
 
 @Getter
 @RequiredArgsConstructor
+@AllArgsConstructor
+@Builder
 public class EventRequest {
 
     @NotNull(message = "must inform type")

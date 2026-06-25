@@ -25,11 +25,15 @@ must be inserted during a `TRANSFER` operation.
 calculate balance (sum if `DEPOSIT` or `TRANSFER_IN` and subtract otherwise)
 the amounts will be persisted with and without negative values, according to
 event type.
-- To keep consistency decided to return `PRECONDITION_FAILED-412` along with `0` whenever balance is not enough for `TRANSFER` or `WITHDRAWAL` to be complete.
+- To keep consistency decided to return `PRECONDITION_FAILED-412` along with
+`0` whenever balance is not enough for `TRANSFER` or `WITHDRAWAL` to be complete.
 
 ### Potential Improvements
-- Introduce event processor for each event type, define common path between different types.
-- Intentionally didn't include any custom handler for `MethodArgumentNotValidException` in order to retrieve detailed error response since I believe it would be out of scope. Real-world APIs would surely have it.
+- Introduce event processor for each event type, define common path between
+different types.
+- Intentionally didn't include any custom handler for `MethodArgumentNotValidException`
+in order to retrieve detailed error response since I believe it would be
+out of scope. Real-world APIs would surely have it.
 
 ## Running the project
 Use Maven wrapper to run the application
