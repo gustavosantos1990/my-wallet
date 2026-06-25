@@ -16,11 +16,11 @@ import org.springframework.util.Assert;
 
 import java.util.UUID;
 
-import static com.ebanx.mywallet.model.ennumeration.EventEntityType.WITHDRAWAL;
+import static com.ebanx.mywallet.model.ennumeration.EventEntityType.WITHDRAW;
 
 @Service
 @RequiredArgsConstructor
-public class WithdrawalEventProcessor implements AbstractEventProcessor {
+public class WithdrawEventProcessor implements AbstractEventProcessor {
 
     private final AccountRepository accountRepository;
 
@@ -50,14 +50,14 @@ public class WithdrawalEventProcessor implements AbstractEventProcessor {
         final Long negativeTransferAmount = Math.negateExact(eventRequest.getAmount());
         final EventEntity eventEntity = EventEntity.from(
                 UUID.randomUUID(),
-                WITHDRAWAL,
+                WITHDRAW,
                 originAccount,
                 negativeTransferAmount);
         eventRepository.save(eventEntity);
 
         final Long updatedAmount = originBalance - eventRequest.getAmount();
 
-        return EventResult.fromWithdrawalEvent(eventRequest.getOrigin(), updatedAmount);
+        return EventResult.fromWithdrawEvent(eventRequest.getOrigin(), updatedAmount);
     }
 
 }

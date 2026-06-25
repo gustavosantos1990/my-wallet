@@ -31,7 +31,7 @@ public class EventResult {
         return eventResult;
     }
 
-    public static EventResult fromWithdrawalEvent(final String origin,
+    public static EventResult fromWithdrawEvent(final String origin,
                                                    final Long balance) {
         final EventResult eventResult = new EventResult();
         eventResult.setOrigin(new EventAccount(origin, balance));

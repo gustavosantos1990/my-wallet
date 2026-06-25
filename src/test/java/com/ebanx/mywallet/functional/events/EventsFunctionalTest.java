@@ -137,7 +137,7 @@ public class EventsFunctionalTest {
     void shouldWithdrawFromExistingAccountAndPersistInDatabase() throws Exception {
         String origin = "100";
         long depositAmount = 20L;
-        long withdrawalAmount = 15L;
+        long withdrawAmount = 15L;
         long expectedFinalBalance = 5L;
 
         String depositRequestBody = """
@@ -153,17 +153,17 @@ public class EventsFunctionalTest {
                         .content(depositRequestBody))
                 .andExpect(status().isCreated());
 
-        String withdrawalRequestBody = """
+        String withdrawRequestBody = """
                 {
-                    "type": "withdrawal",
+                    "type": "withdraw",
                     "origin": "%s",
                     "amount": %d
                 }
-                """.formatted(origin, withdrawalAmount);
+                """.formatted(origin, withdrawAmount);
 
         mockMvc.perform(post("/event")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(withdrawalRequestBody))
+                        .content(withdrawRequestBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.origin.id")
                         .value(origin))
@@ -185,19 +185,19 @@ public class EventsFunctionalTest {
     @Test
     void shouldReturnNotFoundWhenWithdrawingFromNonExistingAccount() throws Exception {
         String origin = "999";
-        long withdrawalAmount = 15L;
+        long withdrawAmount = 15L;
 
-        String withdrawalRequestBody = """
+        String withdrawRequestBody = """
                 {
-                    "type": "withdrawal",
+                    "type": "withdraw",
                     "origin": "%s",
                     "amount": %d
                 }
-                """.formatted(origin, withdrawalAmount);
+                """.formatted(origin, withdrawAmount);
 
         mockMvc.perform(post("/event")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(withdrawalRequestBody))
+                        .content(withdrawRequestBody))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$").value(0));
     }

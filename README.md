@@ -17,7 +17,7 @@ than the moment of the initial deposit creation.
 - Introduce balance column and always update it along with every new event.
 
 ### Events
-- `DEPOSIT` and `WITHDRAWAL` are single account events whereas `TRANSFER`
+- `DEPOSIT` and `WITHDRAW` are single account events whereas `TRANSFER`
 events affect two accounts at once.
 - A `correlation_id` column will act as a link between the two records that
 must be inserted during a `TRANSFER` operation.
@@ -26,7 +26,7 @@ calculate balance (sum if `DEPOSIT` or `TRANSFER_IN` and subtract otherwise)
 the amounts will be persisted with and without negative values, according to
 event type.
 - To keep consistency decided to return `PRECONDITION_FAILED-412` along with
-`0` whenever balance is not enough for `TRANSFER` or `WITHDRAWAL` to be complete.
+`0` whenever balance is not enough for `TRANSFER` or `WITHDRAW` to be complete.
 
 ### Potential Improvements
 - Introduce event processor for each event type, define common path between
@@ -65,9 +65,9 @@ curl http://localhost:8080/balance?account_id=100
 curl -X POST http://localhost:8080/event -H "Content-Type: application/json" -d '{"type":"deposit", "destination":"100", "amount":10}'
 ```
 
-### Withdrawal request
+### Withdraw request
 ```bash
-curl -X POST http://localhost:8080/event -H "Content-Type: application/json" -d '{"type":"withdrawal", "origin":"100", "amount":10}'
+curl -X POST http://localhost:8080/event -H "Content-Type: application/json" -d '{"type":"withdraw", "origin":"200", "amount":10}'
 ```
 
 ### Transfer

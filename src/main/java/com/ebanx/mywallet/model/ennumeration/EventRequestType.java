@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 public enum EventRequestType {
 
     DEPOSIT("deposit"),
-    WITHDRAWAL("withdrawal"),
+    WITHDRAW("withdraw"),
     TRANSFER("transfer");
 
     @JsonValue

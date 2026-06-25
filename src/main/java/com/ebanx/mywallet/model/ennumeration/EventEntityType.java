@@ -2,7 +2,7 @@ package com.ebanx.mywallet.model.ennumeration;
 
 public enum EventEntityType {
     DEPOSIT,
-    WITHDRAWAL,
+    WITHDRAW,
     TRANSFER_IN,
     TRANSFER_OUT;
 }

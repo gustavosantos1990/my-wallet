@@ -14,7 +14,7 @@ import org.springframework.util.StringUtils;
 
 import static com.ebanx.mywallet.model.ennumeration.EventRequestType.DEPOSIT;
 import static com.ebanx.mywallet.model.ennumeration.EventRequestType.TRANSFER;
-import static com.ebanx.mywallet.model.ennumeration.EventRequestType.WITHDRAWAL;
+import static com.ebanx.mywallet.model.ennumeration.EventRequestType.WITHDRAW;
 
 @Getter
 @RequiredArgsConstructor
@@ -40,12 +40,12 @@ public class EventRequest {
         return !DEPOSIT.equals(type) || StringUtils.hasText(destination);
     }
 
-    @AssertTrue(message = "must inform origin for withdrawal events")
-    public boolean isWithdrawalPayloadValid() {
-        return !WITHDRAWAL.equals(type) || StringUtils.hasText(origin);
+    @AssertTrue(message = "must inform origin for withdraw events")
+    public boolean isWithdrawPayloadValid() {
+        return !WITHDRAW.equals(type) || StringUtils.hasText(origin);
     }
 
-    @AssertTrue(message = "must inform origin for withdrawal events")
+    @AssertTrue(message = "must inform origin for withdraw events")
     public boolean isTransferPayloadValid() {
         return !TRANSFER.equals(type) || (StringUtils.hasText(origin) && StringUtils.hasText(destination));
     }

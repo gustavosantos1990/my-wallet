@@ -84,7 +84,7 @@ public class StressFunctionalTest {
 
                 String withdrawBRequest = """
                         {
-                            "type": "withdrawal",
+                            "type": "withdraw",
                             "origin": "%s",
                             "amount": 30
                         }

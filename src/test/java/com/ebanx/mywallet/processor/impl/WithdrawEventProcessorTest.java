@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class WithdrawalEventProcessorTest {
+class WithdrawEventProcessorTest {
 
     @Mock
     private AccountRepository accountRepository;
@@ -36,19 +36,19 @@ class WithdrawalEventProcessorTest {
     private EventRepository eventRepository;
 
     @InjectMocks
-    private WithdrawalEventProcessor withdrawalEventProcessor;
+    private WithdrawEventProcessor withdrawEventProcessor;
 
     @Test
-    void testWithdrawalHappyPath() {
+    void testWithdrawHappyPath() {
         final String originAccountId = "100";
         final Long currentOriginBalance = 50L;
-        final Long withdrawalAmount = 10L;
+        final Long withdrawAmount = 10L;
         final Long expectedBalance = 40L;
 
         final EventRequest eventRequest = EventRequest
                 .builder()
-                .type(EventRequestType.WITHDRAWAL)
-                .amount(withdrawalAmount)
+                .type(EventRequestType.WITHDRAW)
+                .amount(withdrawAmount)
                 .origin(originAccountId)
                 .build();
 
@@ -58,7 +58,7 @@ class WithdrawalEventProcessorTest {
         when(eventRepository.selectSumAmountByAccountId(originAccountId))
                 .thenReturn(currentOriginBalance);
 
-        EventResult result = withdrawalEventProcessor.apply(eventRequest);
+        EventResult result = withdrawEventProcessor.apply(eventRequest);
 
         assertNotNull(result);
         assertNotNull(result.getOrigin());
@@ -73,15 +73,15 @@ class WithdrawalEventProcessorTest {
     }
 
     @Test
-    void testWithdrawalButAccountIsInvalid() {
+    void testWithdrawButAccountIsInvalid() {
         final String originAccountId = "999";
         final Long currentBalance = 0L;
-        final Long withdrawalAmount = 10L;
+        final Long withdrawAmount = 10L;
 
         final EventRequest eventRequest = EventRequest
                 .builder()
-                .type(EventRequestType.WITHDRAWAL)
-                .amount(withdrawalAmount)
+                .type(EventRequestType.WITHDRAW)
+                .amount(withdrawAmount)
                 .origin(originAccountId)
                 .build();
 
@@ -89,7 +89,7 @@ class WithdrawalEventProcessorTest {
                 .thenReturn(Optional.empty());
 
         assertThrows(AccountNotFoundException.class,
-                () -> withdrawalEventProcessor.apply(eventRequest));
+                () -> withdrawEventProcessor.apply(eventRequest));
 
         verify(accountRepository).findById(originAccountId);
         verify(eventRepository, never())
@@ -99,15 +99,15 @@ class WithdrawalEventProcessorTest {
     }
 
     @Test
-    void testWithdrawalButNoBalanceEnough() {
+    void testWithdrawButNoBalanceEnough() {
         final String originAccountId = "100";
         final Long currentBalance = 0L;
-        final Long withdrawalAmount = 10L;
+        final Long withdrawAmount = 10L;
 
         final EventRequest eventRequest = EventRequest
                 .builder()
-                .type(EventRequestType.WITHDRAWAL)
-                .amount(withdrawalAmount)
+                .type(EventRequestType.WITHDRAW)
+                .amount(withdrawAmount)
                 .origin(originAccountId)
                 .build();
 
@@ -118,7 +118,7 @@ class WithdrawalEventProcessorTest {
                 .thenReturn(currentBalance);
 
         assertThrows(NoBalanceEnoughException.class,
-                () -> withdrawalEventProcessor.apply(eventRequest));
+                () -> withdrawEventProcessor.apply(eventRequest));
 
         verify(accountRepository).findById(originAccountId);
         verify(eventRepository).selectSumAmountByAccountId(originAccountId);
