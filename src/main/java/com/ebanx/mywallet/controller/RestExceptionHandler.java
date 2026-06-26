@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.PRECONDITION_FAILED;
 
+/**
+ * The REST controller advice. Helps to format response
+ * according to exception cases.
+ */
 @RestControllerAdvice
 public class RestExceptionHandler {
 

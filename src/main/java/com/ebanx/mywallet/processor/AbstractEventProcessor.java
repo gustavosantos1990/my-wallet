@@ -5,5 +5,8 @@ import com.ebanx.mywallet.model.rest.EventResult;
 
 import java.util.function.Function;
 
+/**
+ * Abstract event interface
+ */
 public interface AbstractEventProcessor extends Function<EventRequest, EventResult> {
 }

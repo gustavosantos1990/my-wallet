@@ -18,6 +18,11 @@ public class AccountServiceImpl implements AccountService {
     private final WithdrawEventProcessor withdrawEventProcessor;
     private final TransferEventProcessor transferEventProcessor;
 
+    /**
+     * use to route event request to right event processor
+     * @param eventRequest
+     * @return
+     */
     @Override
     public EventResult process(final EventRequest eventRequest) {
         final AbstractEventProcessor abstractEventProcessor =

@@ -21,6 +21,9 @@ import java.util.concurrent.ExecutionException;
 import static com.ebanx.mywallet.model.ennumeration.EventEntityType.TRANSFER_IN;
 import static com.ebanx.mywallet.model.ennumeration.EventEntityType.TRANSFER_OUT;
 
+/**
+ * The transfer events processor
+ */
 @Service
 @RequiredArgsConstructor
 public class TransferEventProcessor implements AbstractEventProcessor {
@@ -32,6 +35,14 @@ public class TransferEventProcessor implements AbstractEventProcessor {
     private record TransferContext(AccountEntity origin,
                                    AccountEntity destination) { }
 
+    /**
+     * Creates new transfer event. Creates destination account if
+     * isn't saved yet, however origin account must be previously
+     * created.
+     * Persist account balance refresh along with event creation.
+     * @param eventRequest the event request payload.
+     * @return the event result.
+     */
     @Override
     @Transactional
     public EventResult apply(EventRequest eventRequest) {

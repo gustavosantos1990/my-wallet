@@ -18,6 +18,9 @@ import java.util.UUID;
 
 import static com.ebanx.mywallet.model.ennumeration.EventEntityType.WITHDRAW;
 
+/**
+ * The withdrawal event processor
+ */
 @Service
 @RequiredArgsConstructor
 public class WithdrawEventProcessor implements AbstractEventProcessor {
@@ -26,6 +29,13 @@ public class WithdrawEventProcessor implements AbstractEventProcessor {
 
     private final EventRepository eventRepository;
 
+    /**
+     * Creates new withdrawal event. Fails if origin account is
+     * not created yet.
+     * Persist account balance refresh along with event creation.
+     * @param eventRequest the event request payload.
+     * @return the event result.
+     */
     @Override
     @Transactional
     public EventResult apply(EventRequest eventRequest) {

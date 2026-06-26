@@ -13,6 +13,12 @@ public class BalanceServiceImpl implements BalanceService {
 
     private final AccountRepository accountRepository;
 
+    /**
+     * Select balance from database, throws {@link AccountNotFoundException}
+     * if account doesn't exist.
+     * @param accountId the account id
+     * @return the balance
+     */
     @Override
     public Long getBalance(String accountId) {
         return accountRepository.findById(accountId)

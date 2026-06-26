@@ -16,6 +16,9 @@ import java.util.UUID;
 
 import static com.ebanx.mywallet.model.ennumeration.EventEntityType.DEPOSIT;
 
+/**
+ * The deposit events processor
+ */
 @Service
 @RequiredArgsConstructor
 public class DepositEventProcessor implements AbstractEventProcessor {
@@ -24,6 +27,12 @@ public class DepositEventProcessor implements AbstractEventProcessor {
 
     private final EventRepository eventRepository;
 
+    /**
+     * Creates new deposit event. Creates account if isn't saved yet.
+     * Persist account balance refresh along with event creation.
+     * @param eventRequest the event request payload.
+     * @return the event result.
+     */
     @Override
     @Transactional
     public EventResult apply(final EventRequest eventRequest) {
