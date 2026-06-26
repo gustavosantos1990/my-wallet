@@ -52,9 +52,9 @@ class TransferEventProcessorTest {
         long transferAmount = 15L;
 
         AccountEntity originAccount =
-                accountRepository.save(new AccountEntity(originAccountId));
+                accountRepository.save(new AccountEntity(originAccountId, originInitialBalance));
         AccountEntity destinationAccount =
-                accountRepository.save(new AccountEntity(destinationAccountId));
+                accountRepository.save(new AccountEntity(destinationAccountId, destinationInitialBalance));
 
         eventRepository.save(EventEntity.from(
                 UUID.randomUUID(),
@@ -99,9 +99,9 @@ class TransferEventProcessorTest {
         long transferAmount = 15L;
 
         AccountEntity originAccount =
-                accountRepository.save(new AccountEntity(originAccountId));
+                accountRepository.save(new AccountEntity(originAccountId, originInitialBalance));
         AccountEntity destinationAccount =
-                accountRepository.save(new AccountEntity(destinationAccountId));
+                accountRepository.save(new AccountEntity(destinationAccountId, destinationInitialBalance));
 
         eventRepository.save(EventEntity.from(
                 UUID.randomUUID(),
@@ -151,12 +151,13 @@ class TransferEventProcessorTest {
         String originAccountId = "100";
         String destinationAccountId = "200";
         long originInitialBalance = 50L;
+        long destinationInitialBalance = 20L;
         long transferAmount = 15L;
 
-        AccountEntity originAccount =
-                accountRepository.save(new AccountEntity(originAccountId));
-        AccountEntity destinationAccount =
-                accountRepository.save(new AccountEntity(destinationAccountId));
+        AccountEntity originAccount = accountRepository.save(
+                new AccountEntity(originAccountId, originInitialBalance));
+        AccountEntity destinationAccount = accountRepository.save(
+                new AccountEntity(destinationAccountId, destinationInitialBalance));
 
         eventRepository.save(EventEntity.from(
                 UUID.randomUUID(),

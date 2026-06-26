@@ -30,9 +30,7 @@ public class TransferEventProcessor implements AbstractEventProcessor {
     private final EventRepository eventRepository;
 
     private record TransferContext(AccountEntity origin,
-                                   Long originBalance,
-                                   AccountEntity destination,
-                                   Long destinationBalance) { }
+                                   AccountEntity destination) { }
 
     @Override
     @Transactional
@@ -50,11 +48,9 @@ public class TransferEventProcessor implements AbstractEventProcessor {
 
         final TransferContext transferContext = loadTransferContext(eventRequest);
         final AccountEntity originAccount = transferContext.origin();
-        final Long originBalance = transferContext.originBalance();
         final AccountEntity destinationAccount = transferContext.destination();
-        final Long destinationBalance = transferContext.destinationBalance();
 
-        if (originBalance.compareTo(eventRequest.getAmount()) < 0) {
+        if (originAccount.getBalance().compareTo(eventRequest.getAmount()) < 0) {
             throw new NoBalanceEnoughException();
         }
 
@@ -70,17 +66,19 @@ public class TransferEventProcessor implements AbstractEventProcessor {
                 TRANSFER_OUT,
                 originAccount,
                 negativeTransferAmount);
+        destinationAccount.refreshBalanceAgainstAmount(eventRequest.getAmount());
+        originAccount.refreshBalanceAgainstAmount(negativeTransferAmount);
+
         eventRepository.save(transferInEventEntity);
         eventRepository.save(transferOutEventEntity);
-
-        final Long updatedOriginBalance = originBalance - eventRequest.getAmount();
-        final Long updatedDestinationBalance = destinationBalance + eventRequest.getAmount();
+        accountRepository.save(destinationAccount);
+        accountRepository.save(originAccount);
 
         return EventResult.fromTransferEvent(
                 originAccount.getId(),
-                updatedOriginBalance,
+                originAccount.getBalance(),
                 destinationAccount.getId(),
-                updatedDestinationBalance);
+                destinationAccount.getBalance());
     }
 
     private TransferContext loadTransferContext(final EventRequest eventRequest) {
@@ -88,27 +86,17 @@ public class TransferEventProcessor implements AbstractEventProcessor {
             final CompletableFuture<AccountEntity> asyncSelectOriginAccount =
                     CompletableFuture.supplyAsync(() -> accountRepository.findById(eventRequest.getOrigin())
                             .orElseThrow(AccountNotFoundException::new));
-            final CompletableFuture<Long> asyncSelectOriginBalance =
-                    CompletableFuture.supplyAsync(() ->
-                            eventRepository.selectSumAmountByAccountId(eventRequest.getOrigin()));
             final CompletableFuture<AccountEntity> asyncSelectDestinationAccount =
-                    CompletableFuture.supplyAsync(() -> accountRepository.findById(eventRequest.getDestination())
-                            .orElseThrow(AccountNotFoundException::new));
-            final CompletableFuture<Long> asyncSelectDestinationBalance =
                     CompletableFuture.supplyAsync(() ->
-                            eventRepository.selectSumAmountByAccountId(eventRequest.getDestination()));
+                            accountRepository.selectPersistAccount(eventRequest.getDestination()));
 
             CompletableFuture.allOf(
                     asyncSelectOriginAccount,
-                    asyncSelectOriginBalance,
-                    asyncSelectDestinationAccount,
-                    asyncSelectDestinationBalance);
+                    asyncSelectDestinationAccount);
 
             return new TransferContext(
                     asyncSelectOriginAccount.get(),
-                    asyncSelectOriginBalance.get(),
-                    asyncSelectDestinationAccount.get(),
-                    asyncSelectDestinationBalance.get());
+                    asyncSelectDestinationAccount.get());
         } catch (ExecutionException | InterruptedException e) {
             throw new RuntimeException(e);
         }

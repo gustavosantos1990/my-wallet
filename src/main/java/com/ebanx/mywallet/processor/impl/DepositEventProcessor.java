@@ -24,8 +24,6 @@ public class DepositEventProcessor implements AbstractEventProcessor {
 
     private final EventRepository eventRepository;
 
-    private record AccountBalancePair(AccountEntity accountEntity, Long currentBalance) { }
-
     @Override
     @Transactional
     public EventResult apply(final EventRequest eventRequest) {
@@ -36,30 +34,20 @@ public class DepositEventProcessor implements AbstractEventProcessor {
         Assert.notNull(eventRequest.getAmount(),
                 "amount can't be null");
 
-        final AccountBalancePair accountBalancePair = selectPersistAccount(eventRequest.getDestination());
-        final AccountEntity savedAccountEntity = accountBalancePair.accountEntity();
-        final Long currentBalance = accountBalancePair.currentBalance();
+        final AccountEntity accountEntity =
+                accountRepository.selectPersistAccount(eventRequest.getDestination());
 
         final EventEntity eventEntity = EventEntity.from(
                 UUID.randomUUID(),
                 DEPOSIT,
-                savedAccountEntity,
+                accountEntity,
                 eventRequest.getAmount());
+        accountEntity.refreshBalanceAgainstAmount(eventEntity.getAmount());
         eventRepository.save(eventEntity);
-        final Long updatedBalance = currentBalance + eventEntity.getAmount();
-        return EventResult.fromDepositEvent(savedAccountEntity.getId(), updatedBalance);
-    }
-
-    private AccountBalancePair selectPersistAccount(final String accountId) {
-        return accountRepository.findById(accountId)
-                .map(entity -> new AccountBalancePair(entity, eventRepository.selectSumAmountByAccountId(accountId)))
-                .orElseGet(() -> createAccount(accountId));
-    }
-
-    private AccountBalancePair createAccount(final String accountId) {
-        final AccountEntity newAccount = accountRepository.save(new AccountEntity(accountId));
-        final Long initialBalance = 0L;
-        return new AccountBalancePair(newAccount, initialBalance);
+        accountRepository.save(accountEntity);
+        return EventResult.fromDepositEvent(
+                accountEntity.getId(),
+                accountEntity.getBalance());
     }
 
 }

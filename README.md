@@ -12,9 +12,7 @@ be calculated at runtime to enforce always retrieving the right amount.
 by account id returns null it means there is no events for that id so far thus
 the account doesn't exist since there are no chance of creating an account other
 than the moment of the initial deposit creation.
-
-#### Potential Improvements
-- Introduce balance column and always update it along with every new event.
+- Changed initial approach of always calculating current balance before event processing, introduced balance column and now balance is refreshed every time new event is created.
 
 ### Events
 - `DEPOSIT` and `WITHDRAW` are single account events whereas `TRANSFER`

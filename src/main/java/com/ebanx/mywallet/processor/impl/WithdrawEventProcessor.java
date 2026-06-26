@@ -40,10 +40,7 @@ public class WithdrawEventProcessor implements AbstractEventProcessor {
                 accountRepository.findById(eventRequest.getOrigin())
                         .orElseThrow(AccountNotFoundException::new);
 
-        final Long originBalance =
-                eventRepository.selectSumAmountByAccountId(eventRequest.getOrigin());
-
-        if (originBalance.compareTo(eventRequest.getAmount()) < 0) {
+        if (originAccount.getBalance().compareTo(eventRequest.getAmount()) < 0) {
             throw new NoBalanceEnoughException();
         }
 
@@ -53,11 +50,13 @@ public class WithdrawEventProcessor implements AbstractEventProcessor {
                 WITHDRAW,
                 originAccount,
                 negativeTransferAmount);
+        originAccount.refreshBalanceAgainstAmount(negativeTransferAmount);
         eventRepository.save(eventEntity);
+        accountRepository.save(originAccount);
 
-        final Long updatedAmount = originBalance - eventRequest.getAmount();
-
-        return EventResult.fromWithdrawEvent(eventRequest.getOrigin(), updatedAmount);
+        return EventResult.fromWithdrawEvent(
+                eventRequest.getOrigin(),
+                originAccount.getBalance());
     }
 
 }

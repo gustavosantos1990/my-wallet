@@ -52,11 +52,9 @@ class WithdrawEventProcessorTest {
                 .origin(originAccountId)
                 .build();
 
-        AccountEntity accountEntity = new AccountEntity(originAccountId);
+        AccountEntity accountEntity = new AccountEntity(originAccountId, currentOriginBalance);
         when(accountRepository.findById(originAccountId))
                 .thenReturn(Optional.of(accountEntity));
-        when(eventRepository.selectSumAmountByAccountId(originAccountId))
-                .thenReturn(currentOriginBalance);
 
         EventResult result = withdrawEventProcessor.apply(eventRequest);
 
@@ -67,9 +65,8 @@ class WithdrawEventProcessorTest {
         assertEquals(expectedBalance, result.getOrigin().balance());
 
         verify(accountRepository).findById(originAccountId);
-        verify(eventRepository).selectSumAmountByAccountId(originAccountId);
         verify(eventRepository).save(any(EventEntity.class));
-        verify(accountRepository, never()).save(any(AccountEntity.class));
+        verify(accountRepository).save(any(AccountEntity.class));
     }
 
     @Test
@@ -92,8 +89,6 @@ class WithdrawEventProcessorTest {
                 () -> withdrawEventProcessor.apply(eventRequest));
 
         verify(accountRepository).findById(originAccountId);
-        verify(eventRepository, never())
-                .selectSumAmountByAccountId(originAccountId);
         verify(eventRepository, never()).save(any(EventEntity.class));
         verify(accountRepository, never()).save(any(AccountEntity.class));
     }
@@ -111,17 +106,14 @@ class WithdrawEventProcessorTest {
                 .origin(originAccountId)
                 .build();
 
-        AccountEntity accountEntity = new AccountEntity(originAccountId);
+        AccountEntity accountEntity = new AccountEntity(originAccountId, currentBalance);
         when(accountRepository.findById(originAccountId))
                 .thenReturn(Optional.of(accountEntity));
-        when(eventRepository.selectSumAmountByAccountId(originAccountId))
-                .thenReturn(currentBalance);
 
         assertThrows(NoBalanceEnoughException.class,
                 () -> withdrawEventProcessor.apply(eventRequest));
 
         verify(accountRepository).findById(originAccountId);
-        verify(eventRepository).selectSumAmountByAccountId(originAccountId);
         verify(eventRepository, never()).save(any(EventEntity.class));
         verify(accountRepository, never()).save(any(AccountEntity.class));
     }
